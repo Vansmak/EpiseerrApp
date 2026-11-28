@@ -1,20 +1,21 @@
 # Episeerr Android App
 
-Android TV / mobile client for [Episeerr](https://github.com/vansmak/episeerr). Optional companion app — Episeerr runs fully without it; this just gives you rule management, pending approvals, and service config from your phone or TV.
+Android TV / mobile client for [Episeerr](https://github.com/vansmak/episeerr). Optional companion app — Episeerr runs fully without it. Browse your Series/Movies library with bulk rule assignment, handle pending deletion approvals and watchlist requests, review activity logs, and configure services, all from your phone or TV.
 
 ## Building
 
-APKs are automatically built via GitHub Actions on every push to `main`. You can also trigger a build manually from the Actions tab — no secrets or signing setup required.
+APKs are automatically built via GitHub Actions on every push to `main`, and published as the **[Latest Release](https://github.com/vansmak/EpiseerrApp/releases/latest)** — always the current `main`, no manual version bumps needed. You can also trigger a build manually from the Actions tab. No secrets or signing setup required: debug builds use a stable keystore committed to the repo (`app/debug.keystore`, standard debug password, not sensitive), so a new install always upgrades cleanly over the last one instead of needing an uninstall first.
 
 ---
 
-## Download the Built APK
+## Download the APK
 
+**Easiest:** grab `EpiseerrApp-latest.apk` from the **[Latest Release](https://github.com/vansmak/EpiseerrApp/releases/latest)** page.
+
+**Or, to get an exact build from a specific commit:**
 1. Go to the repo on GitHub → **Actions** tab
-2. Click the latest **Build Episeerr APK** workflow run
-3. Scroll to **Artifacts** at the bottom
-4. Download **Episeerr-debug**
-5. Extract the zip — the APK is inside
+2. Click the workflow run you want
+3. Scroll to **Artifacts** at the bottom, download **Episeerr-debug**, extract the zip — the APK is inside (artifacts expire after 30 days; the Release above doesn't)
 
 ---
 

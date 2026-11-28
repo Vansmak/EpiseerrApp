@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,20 +22,26 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.2'
 
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: ./gradlew assembleDebug
 
-      - name: Upload Episeerr APK
+      - name: Upload Episeerr APK (build artifact)
         uses: actions/upload-artifact@v4
         with:
           name: Episeerr-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: Publish latest release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk EpiseerrApp-latest.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest EpiseerrApp-latest.apk \
+            --title "Latest build ($(date -u +%Y-%m-%d))" \
+            --notes "Automatically built from the latest commit on main ($GITHUB_SHA). Always-current debug build, signed with a stable key so it installs over the previous copy."
