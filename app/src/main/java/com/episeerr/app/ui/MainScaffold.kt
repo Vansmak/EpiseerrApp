@@ -6,13 +6,17 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -22,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.episeerr.app.ui.screens.overview.OverviewNavHost
 import com.episeerr.app.ui.screens.pending.PendingScreen
+import com.episeerr.app.ui.screens.pending.PendingViewModel
 import com.episeerr.app.ui.screens.rules.RulesNavHost
 import com.episeerr.app.ui.screens.settings.SettingsNavHost
 
@@ -37,6 +42,22 @@ private val mainTabs = listOf(MainTab.Overview, MainTab.Rules, MainTab.Pending, 
 @Composable
 fun MainScaffold() {
     val navController: NavHostController = rememberNavController()
+    val pendingViewModel: PendingViewModel = hiltViewModel()
+    val pendingState by pendingViewModel.uiState.collectAsState()
+    val pendingCount = pendingState.episodesSummary.totalEpisodes +
+        pendingState.moviesSummary.totalMovies +
+        pendingState.watchEvents.size +
+        pendingState.selectionRequests.size
+
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -46,18 +67,18 @@ fun MainScaffold() {
 
                 mainTabs.forEach { tab ->
                     NavigationBarItem(
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
+                        icon = {
+                            if (tab == MainTab.Pending && pendingCount > 0) {
+                                BadgedBox(badge = { Badge { Text(pendingCount.toString()) } }) {
+                                    Icon(tab.icon, contentDescription = tab.label)
+                                }
+                            } else {
+                                Icon(tab.icon, contentDescription = tab.label)
+                            }
+                        },
                         label = { Text(tab.label) },
                         selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
+                        onClick = { navigateToTab(tab.route) }
                     )
                 }
             }
@@ -68,7 +89,9 @@ fun MainScaffold() {
             startDestination = MainTab.Overview.route,
             modifier = androidx.compose.ui.Modifier.padding(padding)
         ) {
-            composable(MainTab.Overview.route) { OverviewNavHost() }
+            composable(MainTab.Overview.route) {
+                OverviewNavHost(onNavigateToPending = { navigateToTab(MainTab.Pending.route) })
+            }
             composable(MainTab.Rules.route) { RulesNavHost() }
             composable(MainTab.Pending.route) { PendingScreen() }
             composable(MainTab.Settings.route) { SettingsNavHost() }

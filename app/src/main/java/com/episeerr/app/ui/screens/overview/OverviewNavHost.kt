@@ -11,13 +11,14 @@ private const val HOME_ROUTE = "overview/home"
 private const val CONFIG_ROUTE = "overview/service/{serviceKey}"
 
 @Composable
-fun OverviewNavHost() {
+fun OverviewNavHost(onNavigateToPending: () -> Unit = {}) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = HOME_ROUTE) {
         composable(HOME_ROUTE) {
             OverviewScreen(
-                onConfigureService = { key -> navController.navigate("overview/service/$key") }
+                onConfigureService = { key -> navController.navigate("overview/service/$key") },
+                onNavigateToPending = onNavigateToPending
             )
         }
         composable(

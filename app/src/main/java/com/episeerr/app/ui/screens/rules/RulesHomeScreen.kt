@@ -68,8 +68,8 @@ fun RulesHomeScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Episode") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Movie") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Series") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Movies") })
             }
 
             OutlinedButton(

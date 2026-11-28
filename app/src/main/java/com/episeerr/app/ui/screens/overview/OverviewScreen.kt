@@ -35,14 +35,22 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.episeerr.app.data.model.ActivityItem
 import com.episeerr.app.ui.components.StatusDot
 import com.episeerr.app.ui.components.serviceStatusColor
+import com.episeerr.app.ui.screens.pending.PendingViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewScreen(
     viewModel: OverviewViewModel = hiltViewModel(),
-    onConfigureService: (String) -> Unit
+    pendingViewModel: PendingViewModel = hiltViewModel(),
+    onConfigureService: (String) -> Unit,
+    onNavigateToPending: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val pendingState by pendingViewModel.uiState.collectAsState()
+    val pendingDeletions = pendingState.episodesSummary.totalEpisodes + pendingState.moviesSummary.totalMovies
+    val pendingWatchEvents = pendingState.watchEvents.size
+    val pendingSelections = pendingState.selectionRequests.size
+    val pendingTotal = pendingDeletions + pendingWatchEvents + pendingSelections
 
     Scaffold(
         topBar = {
@@ -92,6 +100,43 @@ fun OverviewScreen(
                                     "Setup incomplete - Sonarr and a media server are both required.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (pendingTotal > 0) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth().clickable(onClick = onNavigateToPending),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        "Needs Attention",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                    Text(
+                                        buildList {
+                                            if (pendingDeletions > 0) add("$pendingDeletions deletion${if (pendingDeletions == 1) "" else "s"}")
+                                            if (pendingWatchEvents > 0) add("$pendingWatchEvents watch event${if (pendingWatchEvents == 1) "" else "s"}")
+                                            if (pendingSelections > 0) add("$pendingSelections selection request${if (pendingSelections == 1) "" else "s"}")
+                                        }.joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
+                                Icon(
+                                    Icons.Filled.ChevronRight,
+                                    contentDescription = "View Pending",
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             }
                         }
