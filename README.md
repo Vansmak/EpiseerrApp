@@ -1,6 +1,6 @@
 # Episeerr Android App
 
-Android TV / mobile client for [Episeerr](https://github.com/vansmak/episeerr). Optional companion app — Episeerr runs fully without it. Browse your Series/Movies library with bulk rule assignment, handle pending deletion approvals and watchlist requests, review activity logs, and configure services, all from your phone or TV.
+Android TV / mobile client for [Episeerr](https://github.com/vansmak/episeerr). Optional companion app — Episeerr runs fully without it. Browse your Series/Movies library with bulk rule assignment, handle pending deletion approvals, missed watch events, and watchlist requests, review activity logs, and configure services, all from your phone or TV.
 
 ## Building
 
